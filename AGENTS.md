@@ -10,14 +10,13 @@ CI.
 
 - **Zero runtime dependencies is a product constraint, not an accident.** Everything is built on `re`
   and the standard library. Do not add a runtime dependency without the maintainer asking for one
-- **`requires-python = ">=3.10"` is the supported floor**, even though `.python-version` and CI
-  both pin 3.14. `just format` enforces it through ruff's pyupgrade rules
+- **`requires-python = ">=3.10"` is the supported floor**, even though `.python-version` pins
+  3.14. CI lints on 3.14 and runs the tests on every minor from 3.10 to 3.14 (`UV_PYTHON` from setup-uv
+  overrides `.python-version`). `just format` enforces it through ruff's pyupgrade rules
 - **Run `just check` before proposing a change is done** (`just --list` for the rest). Type checking
   is `ty`, not mypy
 - **Never hand-edit `version` in `pyproject.toml` or `CHANGELOG.md`.** The Release workflow
   (`workflow_dispatch` only) derives both from the commit history with git-cliff
-- **`.no-tests` is an untracked sentinel that makes `just test` a no-op.** Do not create it unless
-  deliberately silencing the suite
 - Ruff runs `select = ["ALL"]` - assume a new rule will fire and run `just format` before `just lint`
 - `just format`, `just lint` and `just test` all run through `uv run` (project venv), so the versions
   pinned in `[dependency-groups]` are the ones that run
