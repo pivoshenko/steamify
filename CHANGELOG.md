@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.2] - 2026-11-28
+
+### Build
+
+- **just**: Audit the whole repository with zizmor
+- **deps**: Drop uv-upsync and coverage from dev groups
+- **justfile**: Add audit-workflows and refresh recipes
+
+### CI/CD
+
+- Harden workflows with zizmor and test python matrix
+
+### Documentation
+
+- Describe workflow audit and python test matrix
+
 ## [2.2.1] - 2026-11-20
 
 ### Build
@@ -12,6 +28,10 @@ All notable changes to this project will be documented in this file.
 ### CI/CD
 
 - Fold audit into ci and standardize the release
+
+### Release
+
+- V2.2.1
 
 ## [2.2.0] - 2026-11-13
 
