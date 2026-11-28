@@ -7,7 +7,7 @@ audit-package:
     uv audit --preview-features audit-command
 
 audit-workflows:
-    zizmor .github/workflows
+    zizmor .
 
 check: lint audit test
 
