@@ -1,10 +1,15 @@
 default:
     @just --list
 
-install: install-package
+audit: audit-package audit-workflows
 
-install-package:
-    uv sync --all-groups --all-extras
+audit-package:
+    uv audit --preview-features audit-command
+
+audit-workflows:
+    zizmor .github/workflows
+
+check: lint audit test
 
 format: format-package
 
@@ -12,26 +17,27 @@ format-package:
     uv run ruff check --fix .
     uv run ruff format .
 
+install: install-package
+
+install-package:
+    uv sync --all-groups --all-extras
+
 lint: lint-package
 
 lint-package:
     uv run ruff check .
     uv run ty check .
 
-audit: audit-package
-
-audit-package:
-    uv audit --preview-features audit-command
+refresh: install update format check
 
 test: test-package
 
 test-package:
-    @[ -f .no-tests ] && echo "skipping (.no-tests sentinel)" || uv run pytest .
-
-check: lint test
+    uv run pytest .
 
 update: update-package
 
 update-package:
     uv lock --upgrade
-    uv run uv-upsync
+    uvx uv-upsync@latest
+
