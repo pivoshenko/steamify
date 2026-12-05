@@ -174,6 +174,8 @@ def test_build(lines: list[str], expected_lines: str) -> None:
         ("Subtitle\n-----", "[h2]Subtitle[/h2]"),
         ("<u>underline</u>", "[u]underline[/u]"),
         ("||spoiler||", "[spoiler]spoiler[/spoiler]"),
+        ("[noparse]**literal**[/noparse]", "[noparse]**literal**[/noparse]"),
+        ("**a** [noparse]**b**[/noparse]", "[b]a[/b] [noparse]**b**[/noparse]"),
     ],
 )
 def test_to_steam(markdown: str, expected: str) -> None:

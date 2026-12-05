@@ -38,6 +38,7 @@ _PATTERN_ITALIC_UNDER = re.compile(r"(?<!\w)_(?!_)(.+?)(?<!_)_(?!\w)")
 _PATTERN_STRIKETHROUGH = re.compile(r"~~(.*?)~~")
 _PATTERN_UNDERLINE_HTML = re.compile(r"<u>(.*?)</u>", re.IGNORECASE)
 _PATTERN_SPOILER = re.compile(r"\|\|(.*?)\|\|")
+_PATTERN_NOPARSE = re.compile(r"\[noparse\].*?\[/noparse\]")
 
 _PATTERN_HEADING = re.compile(r"^(#{1,6})\s+(.*)")
 _PATTERN_HEADING_CLOSING = re.compile(r"\s+#+\s*$")
@@ -589,6 +590,7 @@ def _convert_inline_bold(text: str) -> str:
 
 
 def _convert_inline_elements(text: str, references: dict[str, str] | None = None) -> str:
+    text, noparse_spans = _protect_noparse_spans(text)
     text, code_spans = _convert_inline_code_spans(text)
     text = _convert_inline_linked_images(text)
     text = _convert_inline_reference_images(text, references)
@@ -602,7 +604,24 @@ def _convert_inline_elements(text: str, references: dict[str, str] | None = None
     text = _convert_inline_underline(text)
     text = _convert_inline_spoiler(text)
     text = _render_inline_code_spans(text, code_spans)
+    text = _restore_noparse_spans(text, noparse_spans)
     return text.strip()
+
+
+def _protect_noparse_spans(text: str) -> tuple[str, list[str]]:
+    """Protect `[noparse]...[/noparse]` spans from conversion: span -> @@NOPARSE{index}@@."""
+    noparse_spans: list[str] = []
+
+    def noparse_repl(match: re.Match) -> str:
+        noparse_spans.append(match.group(0))
+        return f"@@NOPARSE{len(noparse_spans) - 1}@@"
+
+    return _PATTERN_NOPARSE.sub(noparse_repl, text), noparse_spans
+
+
+def _restore_noparse_spans(text: str, noparse_spans: list[str]) -> str:
+    """Put each protected `[noparse]` span back verbatim."""
+    return re.sub(r"@@NOPARSE(\d+)@@", lambda match: noparse_spans[int(match.group(1))], text)
 
 
 def _convert_inline_code_spans(text: str) -> tuple[str, list[str]]:

@@ -122,6 +122,7 @@ def test_to_markdown(steam: str, expected: str) -> None:
         ("[quote][quote]deep[/quote][/quote]", "> > deep"),
         ("[quote]first\nsecond[/quote]\nafter", "> first\n> second\nafter"),
         ("[quote][h1]Title[/h1][/quote]", "> # Title"),
+        ("[b]a[/b] [noparse][b]b[/b][/noparse]", "**a** [noparse][b]b[/b][/noparse]"),
     ],
 )
 def test_complex_scenarios(steam: str, expected: str) -> None:
@@ -132,6 +133,8 @@ def test_complex_scenarios(steam: str, expected: str) -> None:
     "steam",
     [
         "[noparse]**literal**[/noparse]",
+        "[noparse][b]literal[/b][/noparse]",
+        "[noparse][code]x[/code][/noparse]",
         "[previewyoutube=id][/previewyoutube]",
         "[quote=author]text[/quote]",
     ],
