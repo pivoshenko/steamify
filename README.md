@@ -123,7 +123,7 @@ print(md_text)
 # # Patch Notes
 
 # - Fixed **crash** on startup
-# - [spoiler]Secret boss[/spoiler] added
+# - ||Secret boss|| added
 ```
 
 ## Command line
