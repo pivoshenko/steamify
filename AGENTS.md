@@ -42,7 +42,9 @@ each other. When editing one, check whether the other needs the symmetric change
   sentinel-bearing text, then `_render_inline_code_spans` substitutes the originals back wrapped in
   the target syntax. This is what stops `**bold**` inside `` `code` `` from being mangled, so any new
   inline conversion must be inserted **between** the extract and render steps or code spans stop
-  being protected
+  being protected. `[noparse]...[/noparse]` spans get the same treatment one layer further out
+  (`_protect_noparse_spans` before the code-span extract, `_restore_noparse_spans` after the render), so
+  their content is never converted in either direction
 - **`list_stack` diverges between the modules** - it is a `list[tuple[str, int]]` in both, but the
   second element is the source indent width in spaces in `steam.py`, used to decide
   open/close/dedent, and the running item counter in `markdown.py`, used to number `[olist]` entries
