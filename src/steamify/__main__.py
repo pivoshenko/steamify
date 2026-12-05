@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import codecs
 import argparse
 
 from pathlib import Path
@@ -93,8 +94,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     arguments = parser.parse_args(argv)
     try:
+        codecs.lookup(arguments.encoding)
         source = _read_input(arguments.input, arguments.encoding)
-    except (OSError, UnicodeError) as exc:
+    except (OSError, UnicodeError, LookupError) as exc:
         sys.stderr.write(f"steamify: {exc}\n")
         return 1
     converted = to_markdown(source) if arguments.to_markdown else to_steam(source)

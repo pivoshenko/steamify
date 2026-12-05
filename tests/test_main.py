@@ -66,6 +66,16 @@ def test_missing_input_file_reports_error(
     assert captured.out == ""
 
 
+def test_unknown_encoding_reports_error(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    source = tmp_path / "guide.md"
+    source.write_text("# Title\n", encoding="utf-8")
+    result = main([str(source), "--encoding", "nope"])
+    captured = capsys.readouterr()
+    assert result == 1
+    assert captured.err == "steamify: unknown encoding: nope\n"
+    assert captured.out == ""
+
+
 def test_version_flag(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exc_info:
         main(["--version"])
