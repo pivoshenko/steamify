@@ -80,3 +80,8 @@ to an existing parametrize list rather than writing a new test function when the
 
 `tests/test_main.py` covers the CLI by calling `main()` directly rather than spawning subprocesses:
 stdin/stdout, file to file, `--to-markdown`, `--encoding`, and the exit-1 error path.
+
+End-to-end proof against the built wheel lives in the `verify-steamify` skill
+(`.claude/skills/verify-steamify/`): it builds and installs the wheel into a throwaway venv, drives the
+real `steamify` script, and keeps evidence outside the repo under
+`${XDG_STATE_HOME:-~/.local/state}/steamify-verify/`.
