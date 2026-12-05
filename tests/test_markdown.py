@@ -118,6 +118,10 @@ def test_to_markdown(steam: str, expected: str) -> None:
         ("[list]\n[*] [b]bold[/b] and [i]italic[/i]\n[/list]", "- **bold** and *italic*"),
         ("[h1][code]code[/code] in heading[/h1]", "# `code` in heading"),
         ("[code]code1[/code] and [code]code2[/code]", "`code1` and `code2`"),
+        ("[quote]Quoted[/quote]", "> Quoted"),
+        ("[quote][quote]deep[/quote][/quote]", "> > deep"),
+        ("[quote]first\nsecond[/quote]\nafter", "> first\n> second\nafter"),
+        ("[quote][h1]Title[/h1][/quote]", "> # Title"),
     ],
 )
 def test_complex_scenarios(steam: str, expected: str) -> None:

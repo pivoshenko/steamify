@@ -25,6 +25,7 @@ _PATTERN_LIST_CLOSE = re.compile(r"^\[/(list|olist)\]$")
 _PATTERN_LIST_ITEM = re.compile(r"^\[\*\]\s?(.*)")
 _PATTERN_QUOTE_ONLY = re.compile(r"^(?:\[/?quote\])+$")
 _PATTERN_QUOTE_TOKEN = re.compile(r"\[(/?)quote\]")
+_PATTERN_QUOTE_WRAPPED = re.compile(r"^((?:\[quote\])*)(.*?)((?:\[/quote\])*)$")
 _PATTERN_TASK_CHECKBOX = re.compile(r"^(☑|☐)\s*(.*)$")
 _PATTERN_TABLE_OPEN = re.compile(r"\[table(?:\s+[^\]]*)?\]")
 _PATTERN_TABLE_CLOSE = re.compile(r"\[/table\]")
@@ -99,6 +100,7 @@ def _process_line(steam_line: str, state: MarkdownState) -> None:
         _try_convert_code_block_open(line_content, state)
         or _try_convert_table_open(line_content, state)
         or _try_convert_quote_level(line_content, state)
+        or _try_convert_quote_wrapped(line_content, state)
         or _try_convert_list_open(line_content, state)
         or _try_convert_list_close(line_content, state)
         or _try_convert_list_item(line_content, state)
@@ -319,6 +321,26 @@ def _try_convert_quote_level(line_content: str, state: MarkdownState) -> bool:
             state.current_quote_level = max(0, state.current_quote_level - 1)
         else:
             state.current_quote_level += 1
+
+    return True
+
+
+def _try_convert_quote_wrapped(line_content: str, state: MarkdownState) -> bool:
+    """Unwrap `[quote]` tags that open or close on the same line as the quoted content."""
+    match = _PATTERN_QUOTE_WRAPPED.match(line_content)
+    if match is None:
+        return False
+
+    opens = match.group(1).count("[quote]")
+    # A [/quote] with no plain [quote] open closes an authored [quote=...], which passes through
+    closes = min(match.group(3).count("[/quote]"), state.current_quote_level + opens)
+    if not opens and not closes:
+        return False
+
+    content = line_content[len(match.group(1)) : len(line_content) - len("[/quote]") * closes]
+    state.current_quote_level += opens
+    _process_line(content, state)
+    state.current_quote_level -= closes
 
     return True
 
