@@ -1,0 +1,40 @@
+[h1]My Game Guide[/h1]
+
+Welcome to the [b]best[/b] game, [i]really[/i], [strike]maybe[/strike], [u]truly[/u], [code]**not bold**[/code], [spoiler]ending[/spoiler].
+
+[h3]Deep heading[/h3]
+
+[h1]Setext[/h1]
+
+[list]
+[*] Easy
+[list]
+[*] Nested
+[/list]
+[*] ☑ Done
+[*] ☐ Todo
+[/list]
+
+[olist]
+[*] First
+[*] Second
+[/olist]
+
+[quote]
+Quote
+[quote]
+Nested
+[/quote][/quote]
+
+[table]
+[tr][th]a[/th][th]b[/th][/tr]
+[tr][td]1[/td][td]2[/td][/tr]
+[/table]
+
+[url=https://example.com]wiki[/url] [img]https://example.com/l.png[/img] [url=https://example.org]https://example.org[/url]
+
+[code]```
+inner fence
+```[/code]
+
+[hr][/hr]

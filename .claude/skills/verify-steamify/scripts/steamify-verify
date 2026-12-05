@@ -1,0 +1,260 @@
+#!/usr/bin/env bash
+# Drive the steamify console script from a freshly built wheel in a throwaway venv
+# Usage: steamify-verify {launch|doctor|drive|py|cleanup} ... (see SKILL.md)
+
+set -euo pipefail
+
+REPO=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+# Outside the repo on purpose: hatchling ignores nested .gitignore files, so run state inside the
+# tree would ship in any locally built sdist
+ROOT=${STEAMIFY_VERIFY_ROOT:-${XDG_STATE_HOME:-$HOME/.local/state}/steamify-verify}
+
+die() {
+  printf 'steamify-verify: %s\n' "$*" >&2
+  exit 2
+}
+
+sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$@"; else shasum -a 256 "$@"; fi
+}
+
+run_dir() {
+  [ -n "${1:-}" ] || die "missing <run-id>"
+  local dir=$ROOT/$1
+  [ -d "$dir" ] || die "no run at $dir"
+  printf '%s' "$dir"
+}
+
+site_packages() {
+  "$1/env/venv/bin/python" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])'
+}
+
+next_step_dir() {
+  local evidence=$1 name=$2 last
+  last=$(find "$evidence" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*' -exec basename {} \; \
+    | sed 's/-.*//' | LC_ALL=C sort -n | tail -1)
+  printf '%s/%02d-%s' "$evidence" $((10#${last:-0} + 1)) "$name"
+}
+
+snapshot_scratch() {
+  (cd "$1" && find . -type f | LC_ALL=C sort | while read -r f; do sha256 "$f"; done)
+}
+
+# == Launch ==
+
+cmd_launch() {
+  local python
+  python=$(tr -d '[:space:]' <"$REPO/.python-version")
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --python) python=${2:?--python needs a version}; shift 2 ;;
+      *) die "launch: unknown argument $1" ;;
+    esac
+  done
+
+  local id dir
+  id=$(date +%Y%m%d-%H%M%S)-$$
+  dir=$ROOT/$id
+  mkdir -p "$dir/env/dist" "$dir/env/scratch" "$dir/evidence"
+
+  {
+    printf 'run_id: %s\n' "$id"
+    printf 'git_head: %s\n' "$(git -C "$REPO" rev-parse HEAD)"
+    printf 'git_status:\n%s\n' "$(git -C "$REPO" status --short)"
+    printf 'python_requested: %s\n' "$python"
+  } >"$dir/evidence/launch.txt"
+
+  uv build --quiet --wheel --directory "$REPO" --out-dir "$dir/env/dist" >>"$dir/evidence/launch.log" 2>&1 \
+    || die "wheel build failed, see $dir/evidence/launch.log"
+  uv venv --quiet --python "$python" "$dir/env/venv" >>"$dir/evidence/launch.log" 2>&1 \
+    || die "venv creation failed, see $dir/evidence/launch.log"
+  uv pip install --quiet --python "$dir/env/venv/bin/python" "$dir"/env/dist/*.whl >>"$dir/evidence/launch.log" 2>&1 \
+    || die "wheel install failed, see $dir/evidence/launch.log"
+
+  {
+    printf 'wheel: %s\n' "$(cd "$dir/env/dist" && sha256 ./*.whl)"
+    printf 'python_actual: %s\n' "$("$dir/env/venv/bin/python" -c 'import sys; print(sys.version.split()[0])')"
+    printf 'steamify_version: %s\n' "$("$dir/env/venv/bin/steamify" --version </dev/null)"
+  } >>"$dir/evidence/launch.txt"
+
+  printf '%s\n' "$id"
+}
+
+# == Doctor ==
+
+cmd_doctor() {
+  local dir bin sp expected actual location fail=0
+  dir=$(run_dir "${1:-}")
+  bin=$dir/env/venv/bin/steamify
+
+  check() {
+    if [ "$1" = ok ]; then printf 'ok    %s\n' "$2"; else printf 'FAIL  %s\n' "$2"; fail=1; fi
+  }
+
+  if [ -x "$bin" ]; then check ok "console script at $bin"; else check fail "no console script at $bin (cleaned up, or launch failed)"; printf 'doctor: not worth driving\n'; return 1; fi
+
+  expected=$(sed -n 's/^version = "\(.*\)"/\1/p' "$REPO/pyproject.toml" | head -1)
+  actual=$("$bin" --version </dev/null)
+  if [ "$actual" = "steamify $expected" ]; then check ok "version $actual"; else check fail "version '$actual', pyproject says $expected"; fi
+
+  sp=$(site_packages "$dir")
+  location=$("$dir/env/venv/bin/python" -c 'import steamify, os; print(os.path.dirname(steamify.__file__))')
+  if [ "$location" = "$sp/steamify" ]; then check ok "imports from run venv $location"; else check fail "imports from $location, expected $sp/steamify"; fi
+
+  if diff -r -x __pycache__ "$REPO/src/steamify" "$sp/steamify" >/dev/null; then
+    check ok "installed package matches working tree src/steamify"
+  else
+    check fail "installed package differs from src/steamify (source changed since launch, relaunch)"
+  fi
+
+  if [ $fail -eq 0 ]; then printf 'doctor: worth driving\n'; else printf 'doctor: not worth driving\n'; return 1; fi
+}
+
+# == Drive ==
+
+record_step() {
+  local dir=$1 name=$2 stdin=$3
+  shift 3
+  check_name "$name"
+  local scratch=$dir/env/scratch step code
+  step=$(next_step_dir "$dir/evidence" "$name")
+  mkdir -p "$step"
+
+  {
+    printf 'cwd: %s\n' "$scratch"
+    printf 'stdin: %s\n' "${stdin:-/dev/null}"
+    printf 'argv:'
+    printf ' %q' "$@"
+    printf '\n'
+  } >"$step/cmd.txt"
+  snapshot_scratch "$scratch" >"$step/scratch-before.sha256"
+
+  if [ -n "$stdin" ]; then
+    case $stdin in /*) ;; *) stdin=$scratch/$stdin ;; esac
+    [ -f "$stdin" ] || die "stdin file $stdin does not exist"
+    cp "$stdin" "$step/stdin"
+  else
+    stdin=/dev/null
+  fi
+
+  set +e
+  (cd "$scratch" && "$@" <"$stdin" >"$step/stdout" 2>"$step/stderr")
+  code=$?
+  set -e
+  printf '%s\n' "$code" >"$step/exit_code"
+
+  snapshot_scratch "$scratch" >"$step/scratch-after.sha256"
+  mkdir -p "$step/scratch-after"
+  cp -R "$scratch/." "$step/scratch-after/"
+
+  printf 'step: %s\nexit: %s\n--- stdout\n' "$step" "$code"
+  cat "$step/stdout"
+  printf -- '--- stderr\n'
+  cat "$step/stderr"
+}
+
+parse_drive_args() {
+  STDIN=""
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --stdin) STDIN=${2:?--stdin needs a file}; shift 2 ;;
+      --) shift; break ;;
+      *) die "expected --stdin FILE or --, got $1" ;;
+    esac
+  done
+  REST=("$@")
+}
+
+cmd_drive() {
+  local dir name
+  dir=$(run_dir "${1:-}")
+  name=${2:?drive needs a step name}
+  shift 2
+  parse_drive_args "$@"
+  record_step "$dir" "$name" "$STDIN" "$dir/env/venv/bin/steamify" ${REST[@]+"${REST[@]}"}
+}
+
+cmd_py() {
+  local dir name
+  dir=$(run_dir "${1:-}")
+  name=${2:?py needs a step name}
+  shift 2
+  parse_drive_args "$@"
+  record_step "$dir" "$name" "$STDIN" "$dir/env/venv/bin/python" ${REST[@]+"${REST[@]}"}
+}
+
+# == Fixtures and Verdicts ==
+
+cmd_fixture() {
+  local dir name src
+  dir=$(run_dir "${1:-}")
+  shift
+  [ $# -gt 0 ] || die "fixture needs at least one file name"
+  for name in "$@"; do
+    src=$REPO/.claude/skills/verify-steamify/features/fixtures/$name
+    [ -f "$src" ] || die "no fixture $src"
+    cp "$src" "$dir/env/scratch/$name"
+    printf 'copied %s\n' "$name"
+  done
+}
+
+check_name() {
+  case $1 in
+    '' | *[!A-Za-z0-9._-]*) die "step name '$1' must match [A-Za-z0-9._-]+" ;;
+  esac
+}
+
+# Exact name match after the NN- prefix, so "module" never resolves to "io-module"
+latest_step() {
+  local match
+  check_name "$2"
+  match=$(find "$1/evidence" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*-*' -exec basename {} \; \
+    | awk -v want="$2" '{ n = $0; sub(/^[0-9]+-/, "", n); if (n == want) print }' \
+    | LC_ALL=C sort -t- -k1,1n | tail -1)
+  [ -n "$match" ] || die "no recorded step named $2"
+  printf '%s/evidence/%s' "$1" "$match"
+}
+
+# Byte-exact compare of a recorded step output against an expected file, verdict saved next to the step
+cmd_expect() {
+  local dir step expected actual label
+  dir=$(run_dir "${1:-}")
+  step=$(latest_step "$dir" "${2:?expect needs a step name}")
+  expected=${3:?expect needs an expected file}
+  actual=$step/${4:-stdout}
+  case $expected in /*) ;; *) expected=$dir/env/scratch/$expected ;; esac
+  [ -f "$expected" ] || die "expected file $expected does not exist"
+  [ -f "$actual" ] || die "actual file $actual does not exist"
+  label=expect-$(basename "$expected")
+  cp "$expected" "$step/$label.expected"
+  if diff -u "$expected" "$actual" >"$step/$label.diff"; then
+    printf 'PASS\n' >"$step/$label.result"
+    printf 'PASS  %s matches %s\n' "${actual#"$dir"/}" "$(basename "$expected")"
+  else
+    printf 'FAIL\n' >"$step/$label.result"
+    printf 'FAIL  %s differs from %s\n' "${actual#"$dir"/}" "$(basename "$expected")"
+    cat "$step/$label.diff"
+    return 1
+  fi
+}
+
+# == Cleanup ==
+
+cmd_cleanup() {
+  local dir
+  dir=$(run_dir "${1:-}")
+  rm -rf "$dir/env"
+  printf 'removed %s/env, evidence kept at %s/evidence\n' "$dir" "$dir"
+}
+
+case ${1:-} in
+  launch) shift; cmd_launch "$@" ;;
+  doctor) shift; cmd_doctor "$@" ;;
+  drive) shift; cmd_drive "$@" ;;
+  py) shift; cmd_py "$@" ;;
+  fixture) shift; cmd_fixture "$@" ;;
+  expect) shift; cmd_expect "$@" ;;
+  cleanup) shift; cmd_cleanup "$@" ;;
+  scratch) dir=$(run_dir "${2:-}"); printf '%s/env/scratch\n' "$dir" ;;
+  *) die "usage: steamify-verify {launch [--python X.Y] | doctor ID | scratch ID | fixture ID FILE... | drive ID NAME [--stdin F] -- ARGS | py ID NAME [--stdin F] -- ARGS | expect ID STEP EXPECTED [ACTUAL] | cleanup ID}" ;;
+esac
