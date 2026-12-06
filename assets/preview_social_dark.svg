@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" font-family="'JetBrainsMono Nerd Font Mono','JetBrainsMono NFM',ui-monospace,Menlo,monospace">
+  <rect width="1280" height="640" fill="#111111"/>
+
+  <g transform="translate(60,62) scale(0.6)">
+    <path d="M238.371257,157.892216 L18.3952096,157.892216 C8.43113772,157.892216 0,149.461078 0,139.497006 L0,18.3952096 C0,8.43113772 8.43113772,0 18.3952096,0 L237.60479,0 C247.568862,0 256,8.43113772 256,18.3952096 L256,139.497006 C256,149.461078 248.335329,157.892216 238.371257,157.892216 L238.371257,157.892216 Z M18.3952096,12.2634731 C15.3293413,12.2634731 12.2634731,15.3293413 12.2634731,18.3952096 L12.2634731,139.497006 C12.2634731,143.329341 15.3293413,145.628743 18.3952096,145.628743 L237.60479,145.628743 C241.437126,145.628743 243.736527,142.562874 243.736527,139.497006 L243.736527,18.3952096 C243.736527,14.5628743 240.670659,12.2634731 237.60479,12.2634731 C238.371257,12.2634731 18.3952096,12.2634731 18.3952096,12.2634731 L18.3952096,12.2634731 Z M36.7904192,121.101796 L36.7904192,36.7904192 L61.3173653,36.7904192 L85.8443114,67.4491018 L110.371257,36.7904192 L134.898204,36.7904192 L134.898204,121.101796 L110.371257,121.101796 L110.371257,72.8143713 L85.8443114,103.473054 L61.3173653,72.8143713 L61.3173653,121.101796 L36.7904192,121.101796 L36.7904192,121.101796 Z M190.850299,121.101796 L154.05988,80.4790419 L178.586826,80.4790419 L178.586826,36.7904192 L203.113772,36.7904192 L203.113772,79.7125749 L227.640719,79.7125749 L190.850299,121.101796 L190.850299,121.101796 Z" fill="#66c0f4"/>
+  </g>
+  <text x="244" y="148" font-size="112" font-weight="700" fill="#e7e5e4" xml:space="preserve"><tspan fill="#66c0f4">steam</tspan>ify</text>
+
+
+  <rect x="60" y="210" width="456" height="368" rx="12" fill="#181818" stroke="#2a2a2a" stroke-width="2"/>
+  <line x1="60" y1="272" x2="516" y2="272" stroke="#2a2a2a" stroke-width="2"/>
+  <text x="88" y="252" font-size="28" fill="#a8a29e" xml:space="preserve"><tspan fill="#d99a6a">#</tspan> notes.md</text>
+
+  <rect x="596" y="210" width="624" height="368" rx="12" fill="#181818" stroke="#2a2a2a" stroke-width="2"/>
+  <line x1="596" y1="272" x2="1220" y2="272" stroke="#2a2a2a" stroke-width="2"/>
+  <text x="624" y="252" font-size="28" fill="#a8a29e" xml:space="preserve"><tspan fill="#66c0f4">[</tspan>steam<tspan fill="#66c0f4">]</tspan> announcement</text>
+
+  <g font-size="30" xml:space="preserve">
+    <text x="88" y="334" fill="#e7e5e4"><tspan fill="#d99a6a">#</tspan> Patch Notes</text>
+    <text x="88" y="398" fill="#e7e5e4"><tspan fill="#d99a6a">**</tspan><tspan font-weight="700">crash</tspan><tspan fill="#d99a6a">**</tspan> fixed</text>
+    <text x="88" y="462" fill="#e7e5e4"><tspan fill="#d99a6a">||</tspan>secret boss<tspan fill="#d99a6a">||</tspan></text>
+    <text x="88" y="526" fill="#e7e5e4"><tspan fill="#d99a6a">[</tspan>guide<tspan fill="#d99a6a">](</tspan><tspan fill="#a8a29e">wiki.gg</tspan><tspan fill="#d99a6a">)</tspan></text>
+
+    <text x="624" y="334" fill="#e7e5e4"><tspan fill="#66c0f4">[h1]</tspan>Patch Notes<tspan fill="#66c0f4">[/h1]</tspan></text>
+    <text x="624" y="398" fill="#e7e5e4"><tspan fill="#66c0f4">[b]</tspan><tspan font-weight="700">crash</tspan><tspan fill="#66c0f4">[/b]</tspan> fixed</text>
+    <text x="624" y="462" fill="#e7e5e4"><tspan fill="#66c0f4">[spoiler]</tspan>secret boss<tspan fill="#66c0f4">[/spoiler]</tspan></text>
+    <text x="624" y="526" fill="#e7e5e4"><tspan fill="#66c0f4">[url=</tspan><tspan fill="#a8a29e">wiki.gg</tspan><tspan fill="#66c0f4">]</tspan>guide<tspan fill="#66c0f4">[/url]</tspan></text>
+  </g>
+
+  <g fill="none" stroke="#78716c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M534 325 H578 M570 317 L578 325 L570 333 M542 317 L534 325 L542 333"/>
+    <path d="M534 389 H578 M570 381 L578 389 L570 397 M542 381 L534 389 L542 397"/>
+    <path d="M534 453 H578 M570 445 L578 453 L570 461 M542 445 L534 453 L542 461"/>
+    <path d="M534 517 H578 M570 509 L578 517 L570 525 M542 509 L534 517 L542 525"/>
+  </g>
+</svg>

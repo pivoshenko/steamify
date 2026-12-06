@@ -1,7 +1,8 @@
-<h1 align="left">
-  <img src="https://raw.githubusercontent.com/pivoshenko/steamify/main/assets/logo.svg" alt="" height="40" align="left" style="vertical-align: middle; margin-right: 12px;">
-  Steamify
-</h1>
+<p align="center">
+  <a href="https://github.com/pivoshenko/steamify">
+    <img alt="steamify - Zero-dependency converter between Markdown and Steam-compatible markup" src="https://raw.githubusercontent.com/pivoshenko/steamify/main/assets/preview_social_dark.png" width="800" />
+  </a>
+</p>
 
 <p align="left">
   <a href="https://pypi.org/project/steamify">
