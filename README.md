@@ -126,7 +126,7 @@ print(md_text)
 # - ||Secret boss|| added
 ```
 
-## Command line
+## Command Line
 
 The package installs a `steamify` console script alongside the library, and `python -m steamify` does
 the same thing.
@@ -141,7 +141,7 @@ steamify -e latin-1 guide.md -o guide.txt   # read and write as latin-1
 
 Conventions:
 
-- `-` or an omitted argument means stdin; `-o -` or no `-o` means stdout.
-- The default direction is Markdown to Steam. `--to-markdown` reverses it.
-- `--encoding` applies to files and to stdin/stdout bytes alike, so pipes honor it too.
-- Failures print a single `steamify: <message>` line on stderr and exit with code 1.
+- `-` or an omitted argument means stdin; `-o -` or no `-o` means stdout
+- The default direction is Markdown to Steam. `--to-markdown` reverses it
+- `--encoding` applies to files and to stdin/stdout bytes alike, so pipes honor it too
+- Failures print a single `steamify: <message>` line on stderr and exit with code 1
