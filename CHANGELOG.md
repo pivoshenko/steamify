@@ -2,6 +2,49 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.3] - 2026-12-07
+
+### Bug fixes
+
+- Leave noparse content unconverted in both directions
+- **markdown**: Convert quote tags that share a line with their content
+- **cli**: Report an unknown encoding as a single error line
+
+### Build
+
+- **just**: Trim the justfile to the base recipe set
+- **just**: Scan git history for leaks with betterleaks
+- **deps**: Bump ty to 1.2
+
+### CI/CD
+
+- Add betterleaks secret scan job
+- **release**: Align gh release create flags
+
+### Design
+
+- **assets**: Add the social preview card
+
+### Documentation
+
+- **readme**: Center the badges under the social preview card
+- **readme**: Shrink the social preview card
+- Tighten prose and fix stale lines in docs
+- Document the audit-leaks recipe
+- **agents**: Point to the verify-steamify skill
+- **agents**: Document the noparse protection layer
+- **readme**: Show the spoiler output of to_markdown
+
+### Miscellaneous
+
+- Add verify-steamify agent skill
+- Indent justfile with four spaces in editorconfig
+- Align gitignore with github/gitignore templates
+
+### Release
+
+- V2.2.3
+
 ## [2.2.2] - 2026-11-28
 
 ### Build
@@ -17,6 +60,10 @@ All notable changes to this project will be documented in this file.
 ### Documentation
 
 - Describe workflow audit and python test matrix
+
+### Release
+
+- V2.2.2
 
 ## [2.2.1] - 2026-11-20
 
