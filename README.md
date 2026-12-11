@@ -53,7 +53,7 @@ markup, and back again.
 
 ## Installation
 
-Install with pip or uv:
+Install with pip or [uv](https://docs.astral.sh/uv):
 
 ```shell
 pip install -U steamify

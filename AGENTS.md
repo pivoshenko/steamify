@@ -1,10 +1,14 @@
 # AGENTS.md
 
-`steamify` is a published PyPI library that converts Markdown to Steam's BBCode-style markup and
+`steamify` is a published [PyPI](https://pypi.org) library that converts Markdown to Steam's BBCode-style markup and
 back, exposing exactly two public functions, `to_steam` and `to_markdown`. `src/steamify/__main__.py`
 exposes the same pair as the `steamify` console script (also `python -m steamify`), and is I/O only.
-`README.md` lists the supported constructs; `CONTRIBUTING.md` covers commands, branches, commits, and
-CI.
+`README.md` lists the supported constructs.
+
+## Docs
+
+- `CONTRIBUTING.md` - requirements and setup, the [`just`](https://github.com/casey/just) command table, branch and commit conventions, and the pull request gate
+- `docs/deployment/ci_cd.md` - the CI and Release workflows: what each job checks, and how a version is tagged, released and published to PyPI
 
 ## Constraints
 
@@ -12,11 +16,11 @@ CI.
   and the standard library. Do not add a runtime dependency without the maintainer asking for one
 - **`requires-python = ">=3.10"` is the supported floor**, even though `.python-version` pins
   3.15. CI lints on 3.15 and runs the tests on every minor from 3.10 to 3.15 (`UV_PYTHON` from setup-uv
-  overrides `.python-version`). `just format` enforces it through ruff's pyupgrade rules
+  overrides `.python-version`). `just format` enforces it through [ruff](https://docs.astral.sh/ruff)'s pyupgrade rules
 - **Run `just check` before proposing a change is done** (`just --list` for the rest). Type checking
-  is `ty`, not mypy
+  is [ty](https://docs.astral.sh/ty), not [mypy](https://github.com/python/mypy)
 - **Never hand-edit `version` in `pyproject.toml` or `CHANGELOG.md`.** The Release workflow
-  (`workflow_dispatch` only) derives both from the commit history with git-cliff
+  (`workflow_dispatch` only) derives both from the commit history with [git-cliff](https://github.com/orhun/git-cliff)
 - Ruff runs `select = ["ALL"]` - assume a new rule will fire and run `just format` before `just lint`
 - `just format`, `just lint` and `just test` all run through `uv run` (project venv), so the versions
   pinned in `[dependency-groups]` are the ones that run

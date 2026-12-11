@@ -7,7 +7,6 @@
     - [How to Submit an Enhancement](#how-to-submit-an-enhancement)
   - [Code Contributions](#code-contributions)
     - [Local Development](#local-development)
-    - [CI/CD](#cicd)
     - [Branches](#branches)
     - [Commits](#commits)
     - [Pull Requests](#pull-requests)
@@ -35,8 +34,7 @@ Open a bug report and provide the following:
 - Relevant environment details (for example OS, runtime, browser, framework versions)
 - Logs, stack traces, screenshots, or recordings when useful
 
-If the issue is intermittent, describe how often it happens and known triggers.
-If the issue appeared after a change, mention the last known working version or commit if available.
+If the issue is intermittent, describe how often it happens and known triggers. If the issue appeared after a change, mention the last known working version or commit if available.
 
 ## Suggesting Enhancements
 
@@ -59,16 +57,18 @@ Concrete examples, API sketches, UI mockups, or references are helpful when rele
 
 ### Local Development
 
-This repo needs [uv](https://docs.astral.sh/uv), which manages Python 3.15 for you, and [`just`](https://github.com/casey/just), the task runner. Run `just --list` for the full set; these are the ones you need day to day:
+This project needs [uv](https://docs.astral.sh/uv), which manages Python 3.15 for you, plus [zizmor](https://github.com/zizmorcore/zizmor) and [betterleaks](https://github.com/betterleaks/betterleaks) on your `PATH` for `just audit-workflows` and `just audit-leaks`.
+
+This project uses [`just`](https://github.com/casey/just) as its task runner. Run `just --list` for the full set; these are the ones you need day to day:
 
 | Command | What it does |
 | --- | --- |
 | `just install` | Runs `install-package` |
 | `just install-package` | Installs every dependency group and extra into the project virtualenv |
 | `just format` | Runs `format-package` |
-| `just format-package` | Rewrites the sources in place: applies ruff's safe fixes, including its pyupgrade rules for Python 3.10+, and formatting |
+| `just format-package` | Rewrites the sources in place: applies [ruff](https://docs.astral.sh/ruff)'s safe fixes, including its pyupgrade rules for Python 3.10+, and formatting |
 | `just lint` | Runs `lint-package` |
-| `just lint-package` | Lints the project with ruff and type-checks it with ty, without changing any file |
+| `just lint-package` | Lints the project with ruff and type-checks it with [ty](https://docs.astral.sh/ty), without changing any file |
 | `just audit` | Runs `audit-package`, `audit-leaks` and `audit-workflows` |
 | `just audit-package` | Checks the dependencies for known vulnerabilities (uv) |
 | `just audit-leaks` | Scans the git history for leaked secrets (betterleaks) |
@@ -77,10 +77,8 @@ This repo needs [uv](https://docs.astral.sh/uv), which manages Python 3.15 for y
 | `just test-package` | Runs the test suite |
 | `just check` | Runs `lint`, `audit`, then `test` in sequence, without changing any file |
 | `just update` | Runs `update-package` |
-| `just update-package` | Refreshes the lockfile to the latest resolvable versions, then raises the dependency lower bounds in `pyproject.toml` with uv-upsync |
+| `just update-package` | Refreshes the lockfile to the latest resolvable versions, then raises the dependency lower bounds in `pyproject.toml` with [uv-upsync](https://github.com/pivoshenko/uv-upsync) |
 | `just refresh` | Runs `install`, `update`, `format`, then `check` |
-
-`audit-workflows` needs `zizmor` on your `PATH`, and `audit-leaks` needs `betterleaks`.
 
 1. Fork the repository and clone your fork locally
 2. Create a branch using the naming pattern described below
@@ -89,32 +87,22 @@ This repo needs [uv](https://docs.astral.sh/uv), which manages Python 3.15 for y
 > [!IMPORTANT]
 > Behavioral code changes should include or update tests.
 
-### CI/CD
-
-Workflows live in `.github/workflows`:
-
-| Workflow | Trigger | What it does |
-| --- | --- | --- |
-| CI | Push to `main`, pull requests, `workflow_dispatch` | Four jobs on `ubuntu-26.04-arm`: `ci-package` and `test-package` each install `just` and uv and the project dependencies, then run the `*-package` recipes. `ci-package` pinned to Python 3.15 lints and type-checks the project and audits the locked dependencies; `test-package` runs the tests as a matrix over Python 3.10, 3.11, 3.12, 3.13 and 3.15, so the `requires-python` floor is exercised; `ci-leaks` checks out the full history, installs `just` and the pinned betterleaks release, verifies its SHA-256 and runs `just audit-leaks`; `ci-workflows` audits the workflows with zizmor |
-| Release | `workflow_dispatch` (optional `version` input) | Three chained jobs on `ubuntu-26.04-arm`: `tag` takes the version from the `version` input (must be `MAJOR.MINOR.PATCH`) or derives the next one from the commit history with git-cliff, bumps the project version, regenerates `CHANGELOG.md` and pushes the release commit and its tag to `main`, then uploads the release notes as the `notes` artifact; `release` (needs `tag`) publishes the GitHub Release with those notes through `gh release create`; `publish-pypi` (needs `tag` and `release`) builds the package and uploads it to PyPI via trusted publishing |
-
-CI must be green before a pull request is merged.
+What CI runs, and how a release ships, are in [`docs/deployment/ci_cd.md`](docs/deployment/ci_cd.md).
 
 ### Branches
 
-Branch names follow the pattern `<type>/<short-description>` using the same type prefixes as commits.
-The description should be lowercase kebab-case, brief, and specific enough to identify the change at a glance.
+Branch names follow the pattern `<type>/<short-description>` using the same type prefixes as commits. The description should be lowercase kebab-case, brief, and specific enough to identify the change at a glance.
 
 Examples:
 
 ```
-feat/github-token-refresh
-fix/private-repo-archive-auth
-docs/update-sync-flow-diagram
-refactor/mcps-schema-alignment
+feat/cli-encoding-flag
+fix/nested-olist-numbering
+docs/round-trip-guarantee
+refactor/inline-code-sentinels
 ```
 
-A branch covering multiple unrelated changes should be split. One concern per branch makes review and bisect easier.
+A branch covering multiple unrelated changes should be split. One concern per branch makes review and bisect much easier.
 
 ### Commits
 
@@ -131,7 +119,7 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 ```
 
 - **type** - one of the prefixes from the table below
-- **scope** - the module, command, or area being changed (e.g. `sync`, `mcps`, `github`, `landing`, `config`); omit when the change is cross-cutting
+- **scope** - the module, command, or area being changed (e.g. `cli`, `parser`, `markdown`, `justfile`, `readme`); omit when the change is truly cross-cutting
 - **subject** - imperative mood, lowercase, no trailing period, 72 characters or fewer
 - **body** - optional; use it to explain *why*, not *what*; wrap at 72 characters
 
@@ -146,19 +134,20 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 | `test`     | Adding, updating, or fixing tests without changing production code                                      |
 | `chore`    | Maintenance tasks that don't affect source code or tests (dependency bumps, config tweaks, .gitignore)  |
 | `ci`       | Changes to CI/CD configuration and scripts (GitHub Actions, workflows, pipelines)                       |
-| `build`    | Changes to the build system or external dependencies (Cargo.toml, build scripts, Makefile)              |
+| `build`    | Changes to the build system or external dependencies (manifests, build scripts, justfile)               |
 | `perf`     | A code change that improves performance without altering functionality                                  |
 | `style`    | Formatting-only changes (whitespace, semicolons, linting) with no logic changes                         |
 | `design`   | Changes to visual or UI design assets and layout                                                        |
 | `revert`   | Reverts a previous commit (reference the reverted commit hash in the body)                              |
+| `release`  | The version and changelog commit the Release workflow creates; never written by hand                    |
 
 **Examples**
 
 ```
-feat(sync): support skills source sub-directory selection
-fix(github): url-encode git refs in API tarball endpoint
-refactor(mcps): align mcps[] schema with skills[]
-docs(config): document browser URL auto-rewriting for --config
+feat(cli): add an --encoding option for files and stdin
+fix(markdown): number nested olist entries from one
+build(justfile): split audit into package, leaks and workflows
+docs(readme): list the supported constructs
 ```
 
 ### Pull Requests
@@ -166,6 +155,7 @@ docs(config): document browser URL auto-rewriting for --config
 - Fill out the pull request template completely
 - Keep the pull request focused and scoped to one change set
 - Ensure tests and checks pass before requesting review
+- CI must be green before a pull request is merged
 - Update documentation when behavior or interfaces change
 - Respond to review feedback and keep the branch up to date with the target branch
 
