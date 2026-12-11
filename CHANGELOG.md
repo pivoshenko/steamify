@@ -7,33 +7,33 @@ All notable changes to this project will be documented in this file.
 ### Bug fixes
 
 - Leave noparse content unconverted in both directions
-- **markdown**: Convert quote tags that share a line with their content
-- **cli**: Report an unknown encoding as a single error line
+- [markdown] Convert quote tags that share a line with their content
+- [cli] Report an unknown encoding as a single error line
 
 ### Build
 
-- **just**: Trim the justfile to the base recipe set
-- **just**: Scan git history for leaks with betterleaks
-- **deps**: Bump ty to 1.2
+- [just] Trim the justfile to the base recipe set
+- [just] Scan git history for leaks with betterleaks
+- [deps] Bump ty to 1.2
 
 ### CI/CD
 
 - Add betterleaks secret scan job
-- **release**: Align gh release create flags
+- [release] Align gh release create flags
 
 ### Design
 
-- **assets**: Add the social preview card
+- [assets] Add the social preview card
 
 ### Documentation
 
-- **readme**: Center the badges under the social preview card
-- **readme**: Shrink the social preview card
+- [readme] Center the badges under the social preview card
+- [readme] Shrink the social preview card
 - Tighten prose and fix stale lines in docs
 - Document the audit-leaks recipe
-- **agents**: Point to the verify-steamify skill
-- **agents**: Document the noparse protection layer
-- **readme**: Show the spoiler output of to_markdown
+- [agents] Point to the verify-steamify skill
+- [agents] Document the noparse protection layer
+- [readme] Show the spoiler output of to_markdown
 
 ### Miscellaneous
 
@@ -49,9 +49,9 @@ All notable changes to this project will be documented in this file.
 
 ### Build
 
-- **just**: Audit the whole repository with zizmor
-- **deps**: Drop uv-upsync and coverage from dev groups
-- **justfile**: Add audit-workflows and refresh recipes
+- [just] Audit the whole repository with zizmor
+- [deps] Drop uv-upsync and coverage from dev groups
+- [justfile] Add audit-workflows and refresh recipes
 
 ### CI/CD
 
@@ -69,8 +69,8 @@ All notable changes to this project will be documented in this file.
 
 ### Build
 
-- **justfile**: Split recipes into package parts
-- **deps**: Upgrade python dependencies
+- [justfile] Split recipes into package parts
+- [deps] Upgrade python dependencies
 
 ### CI/CD
 
@@ -84,12 +84,12 @@ All notable changes to this project will be documented in this file.
 
 ### Build
 
-- **deps**: Sync uv.lock with pyproject.toml
-- **justfile**: Add an audit recipe for known dependency vulnerabilities
+- [deps] Sync uv.lock with pyproject.toml
+- [justfile] Add an audit recipe for known dependency vulnerabilities
 
 ### Features
 
-- **parser**: Support tables and extended Markdown constructs / 支持表格及更多 Markdown 语法
+- [parser] Support tables and extended Markdown constructs / 支持表格及更多 Markdown 语法
 
 ### Release
 
@@ -102,7 +102,7 @@ All notable changes to this project will be documented in this file.
 - Standardize the pyproject configuration
 - Standardize just recipes
 - Drop pyupgrade in favor of ruff
-- **deps**: Update dependencies
+- [deps] Update dependencies
 - Add python 3.14 classifier
 - Update dependencies
 - Bump local python to 3.14
@@ -125,24 +125,24 @@ All notable changes to this project will be documented in this file.
 - Rewrite CLAUDE.md from scratch
 - Regenerate CLAUDE.md and add AGENTS.md
 - Correct release publishing note to trusted publishing
-- **release**: Drop trusted publishing header comments
+- [release] Drop trusted publishing header comments
 
 ### Features
 
-- **cli**: Add argparse command-line interface / 新增 argparse 命令行接口
+- [cli] Add argparse command-line interface / 新增 argparse 命令行接口
 
 ### Miscellaneous
 
 - Drop unused noqa comments
-- **assets**: Drop svg repo attribution comments
-- **assets**: Recolor logo to steam blue
-- **justfile**: Upgrade dependencies on install
+- [assets] Drop svg repo attribution comments
+- [assets] Recolor logo to steam blue
+- [justfile] Upgrade dependencies on install
 - Repository housekeeping
 - Symlink AGENTS.md to CLAUDE.md
 
 ### Refactor
 
-- **justfile**: Standardize recipe names and ordering
+- [justfile] Standardize recipe names and ordering
 
 ### Release
 
@@ -175,8 +175,8 @@ All notable changes to this project will be documented in this file.
 
 - Update dependencies
 - Refresh uv.lock
-- **deps**: Update dependencies
-- **deps**: Update dependencies
+- [deps] Update dependencies
+- [deps] Update dependencies
 - Sync lockfile to 1.2.4
 
 ### CI/CD
@@ -200,7 +200,7 @@ All notable changes to this project will be documented in this file.
 - Normalize heading case in readme, contributing, security
 - Strip AI tells and redundant code comments
 - Refresh CLAUDE.md for current justfile + CI shape
-- **ci**: Document required secrets at top of workflow files
+- [ci] Document required secrets at top of workflow files
 
 ### Features
 
@@ -209,10 +209,10 @@ All notable changes to this project will be documented in this file.
 ### Miscellaneous
 
 - Remove local pull request template
-- **deps**: Update locked dependencies
+- [deps] Update locked dependencies
 - Update dependency lockfile
 - Add editorconfig
-- **justfile**: Use uv lock --upgrade for update, scope pyupgrade to . excluding .venv
+- [justfile] Use uv lock --upgrade for update, scope pyupgrade to . excluding .venv
 - Standardize justfile recipes and refresh CLAUDE.md
 - Simplify pytest addopts
 - Remove issue templates
@@ -298,7 +298,7 @@ All notable changes to this project will be documented in this file.
 - Replace poethepoet with just
 - Update dependency specifications
 - Update dependencies
-- **deps**: Bump tornado from 6.5.4 to 6.5.5
+- [deps] Bump tornado from 6.5.4 to 6.5.5
 - Update dev dependencies
 
 ### CI/CD
@@ -322,10 +322,10 @@ All notable changes to this project will be documented in this file.
 
 ### Build
 
-- **deps**: Bump crazy-max/ghaction-github-labeler from 5 to 6
+- [deps] Bump crazy-max/ghaction-github-labeler from 5 to 6
 - Update dev dependencies
 - Update dev dependencies
-- **deps**: Bump urllib3 from 2.6.2 to 2.6.3
+- [deps] Bump urllib3 from 2.6.2 to 2.6.3
 
 ### Documentation
 
