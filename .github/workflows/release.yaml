@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   tag:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     permissions:
       contents: write
     outputs:
@@ -35,7 +35,7 @@ jobs:
         run: echo "$RUNNER_TEMP/git-cliff/bin" >> "$GITHUB_PATH"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.1.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.14"
 
@@ -91,7 +91,7 @@ jobs:
 
   release:
     needs: tag
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     permissions:
       contents: write
     steps:
@@ -115,7 +115,7 @@ jobs:
 
   publish-pypi:
     needs: [tag, release]
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     permissions:
       contents: read
       id-token: write
@@ -127,7 +127,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.1.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.14"
 
