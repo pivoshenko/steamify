@@ -11,7 +11,7 @@ CI.
 - **Zero runtime dependencies is a product constraint, not an accident.** Everything is built on `re`
   and the standard library. Do not add a runtime dependency without the maintainer asking for one
 - **`requires-python = ">=3.10"` is the supported floor**, even though `.python-version` pins
-  3.14. CI lints on 3.14 and runs the tests on every minor from 3.10 to 3.14 (`UV_PYTHON` from setup-uv
+  3.15. CI lints on 3.15 and runs the tests on every minor from 3.10 to 3.15 (`UV_PYTHON` from setup-uv
   overrides `.python-version`). `just format` enforces it through ruff's pyupgrade rules
 - **Run `just check` before proposing a change is done** (`just --list` for the rest). Type checking
   is `ty`, not mypy

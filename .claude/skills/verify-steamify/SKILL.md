@@ -22,7 +22,7 @@ RUNS=${STEAMIFY_VERIFY_ROOT:-${XDG_STATE_HOME:-$HOME/.local/state}/steamify-veri
 ID=$($V launch)
 ```
 
-That uses the Python in `.python-version` (3.14). To exercise the supported floor from `requires-python`, launch a separate run instead with `ID=$($V launch --python 3.10)`; every launch is a new run that needs its own cleanup.
+That uses the Python in `.python-version` (3.15). To exercise the supported floor from `requires-python`, launch a separate run instead with `ID=$($V launch --python 3.10)`; every launch is a new run that needs its own cleanup.
 
 What it does, in order:
 
