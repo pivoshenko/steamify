@@ -1,6 +1,9 @@
 <p align="center">
   <a href="https://github.com/pivoshenko/steamify">
-    <img alt="steamify - Zero-dependency converter between Markdown and Steam-compatible markup" src="https://raw.githubusercontent.com/pivoshenko/steamify/main/assets/preview_social_dark.png" width="640" />
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pivoshenko/steamify/main/assets/preview_readme_dark.svg" />
+      <img alt="steamify - Zero-dependency converter between Markdown and Steam-compatible markup" src="https://raw.githubusercontent.com/pivoshenko/steamify/main/assets/preview_readme_light.svg" width="640" />
+    </picture>
   </a>
 </p>
 
