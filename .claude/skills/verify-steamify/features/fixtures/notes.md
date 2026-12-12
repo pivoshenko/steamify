@@ -1,7 +1,8 @@
 # Patch Notes
+
 ##### Small print
 
-**bold** *it* <u>under</u> ~~gone~~ `x = 1` ||twist||
+**bold** _it_ <u>under</u> ~~gone~~ `x = 1` ||twist||
 
 [site](https://example.com) ![](https://example.com/a.png)
 
@@ -13,11 +14,12 @@
 2. Two
 
 > Quoted
+>
 > > Inner
 
-| a | b |
+| a   | b   |
 | --- | --- |
-| 1 | 2 |
+| 1   | 2   |
 
 ---
 

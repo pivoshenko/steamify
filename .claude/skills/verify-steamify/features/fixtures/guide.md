@@ -1,6 +1,6 @@
 # My Game Guide
 
-Welcome to the **best** game, *really*, ~~maybe~~, <u>truly</u>, `**not bold**`, ||ending||.
+Welcome to the **best** game, _really_, ~~maybe~~, <u>truly</u>, `**not bold**`, ||ending||.
 
 #### Deep heading
 
@@ -16,11 +16,12 @@ Setext
 2. Second
 
 > Quote
->> Nested
+>
+> > Nested
 
-| a | b |
-|---|---|
-| 1 | 2 |
+| a   | b   |
+| --- | --- |
+| 1   | 2   |
 
 [wiki](https://example.com) ![logo](https://example.com/l.png) <https://example.org>
 
