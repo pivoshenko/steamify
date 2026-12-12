@@ -61,24 +61,24 @@ This project needs [uv](https://docs.astral.sh/uv), which manages Python 3.15 fo
 
 This project uses [`just`](https://github.com/casey/just) as its task runner. Run `just --list` for the full set; these are the ones you need day to day:
 
-| Command | What it does |
-| --- | --- |
-| `just install` | Runs `install-package` |
-| `just install-package` | Installs every dependency group and extra into the project virtualenv |
-| `just format` | Runs `format-package` |
-| `just format-package` | Rewrites the sources in place: applies [ruff](https://docs.astral.sh/ruff)'s safe fixes, including its pyupgrade rules for Python 3.10+, and formatting |
-| `just lint` | Runs `lint-package` |
-| `just lint-package` | Lints the project with ruff and type-checks it with [ty](https://docs.astral.sh/ty), without changing any file |
-| `just audit` | Runs `audit-package`, `audit-leaks` and `audit-workflows` |
-| `just audit-package` | Checks the dependencies for known vulnerabilities (uv) |
-| `just audit-leaks` | Scans the git history for leaked secrets (betterleaks) |
-| `just audit-workflows` | Audits the GitHub Actions workflows for security issues (zizmor) |
-| `just test` | Runs `test-package` |
-| `just test-package` | Runs the test suite |
-| `just check` | Runs `lint`, `audit`, then `test` in sequence, without changing any file |
-| `just update` | Runs `update-package` |
-| `just update-package` | Refreshes the lockfile to the latest resolvable versions, then raises the dependency lower bounds in `pyproject.toml` with [uv-upsync](https://github.com/pivoshenko/uv-upsync) |
-| `just refresh` | Runs `install`, `update`, `format`, then `check` |
+| Command                | What it does                                                                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `just install`         | Runs `install-package`                                                                                                                                                          |
+| `just install-package` | Installs every dependency group and extra into the project virtualenv                                                                                                           |
+| `just format`          | Runs `format-package`                                                                                                                                                           |
+| `just format-package`  | Rewrites the sources in place: applies [ruff](https://docs.astral.sh/ruff)'s safe fixes, including its pyupgrade rules for Python 3.10+, and formatting                         |
+| `just lint`            | Runs `lint-package`                                                                                                                                                             |
+| `just lint-package`    | Lints the project with ruff and type-checks it with [ty](https://docs.astral.sh/ty), without changing any file                                                                  |
+| `just audit`           | Runs `audit-package`, `audit-leaks` and `audit-workflows`                                                                                                                       |
+| `just audit-package`   | Checks the dependencies for known vulnerabilities (uv)                                                                                                                          |
+| `just audit-leaks`     | Scans the git history for leaked secrets (betterleaks)                                                                                                                          |
+| `just audit-workflows` | Audits the GitHub Actions workflows for security issues (zizmor)                                                                                                                |
+| `just test`            | Runs `test-package`                                                                                                                                                             |
+| `just test-package`    | Runs the test suite                                                                                                                                                             |
+| `just check`           | Runs `lint`, `audit`, then `test` in sequence, without changing any file                                                                                                        |
+| `just update`          | Runs `update-package`                                                                                                                                                           |
+| `just update-package`  | Refreshes the lockfile to the latest resolvable versions, then raises the dependency lower bounds in `pyproject.toml` with [uv-upsync](https://github.com/pivoshenko/uv-upsync) |
+| `just refresh`         | Runs `install`, `update`, `format`, then `check`                                                                                                                                |
 
 1. Fork the repository and clone your fork locally
 2. Create a branch using the naming pattern described below
@@ -121,7 +121,7 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 - **type** - one of the prefixes from the table below
 - **scope** - the module, command, or area being changed (e.g. `cli`, `parser`, `markdown`, `justfile`, `readme`); omit when the change is truly cross-cutting
 - **subject** - imperative mood, lowercase, no trailing period, 72 characters or fewer
-- **body** - optional; use it to explain *why*, not *what*; wrap at 72 characters
+- **body** - optional; use it to explain _why_, not _what_; wrap at 72 characters
 
 **Type prefixes**
 
