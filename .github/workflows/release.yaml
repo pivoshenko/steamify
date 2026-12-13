@@ -126,7 +126,7 @@ jobs:
         run: gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
 
   publish-pypi:
-    environment: release
+    environment: prod
     needs: [tag, release]
     runs-on: ubuntu-26.04-arm
     permissions:
