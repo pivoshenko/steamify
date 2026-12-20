@@ -37,5 +37,6 @@ Preconditions:
 - The heading clamp is intentional (Steam has three levels): `####` becomes `[h3]`, not `[h4]`. Do not report it as a bug
 - A single-line fenced block renders as `[code]content[/code]` on one line; the fixture's four-backtick block keeps the inner fence lines inside `[code]...[/code]`
 - Task markers become the Unicode characters U+2611 and U+2610. Trust `expect`, not a terminal that may substitute glyphs
+- A blank `>` line inside a quote (the fixture's `> Quote` / `>` / `> > Nested`) becomes an empty line inside `[quote]`, so the golden shows a blank line between `Quote` and the nested `[quote]`
 - The CLI appends a trailing `\n`; the library returns the same text without it. `guide.steam.txt` is the CLI shape
 - If a deliberate behavior change lands, regenerate `guide.steam.txt` only after reading the diff and confirming every changed line is intended
