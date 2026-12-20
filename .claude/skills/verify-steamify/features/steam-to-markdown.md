@@ -41,4 +41,5 @@ Preconditions:
 - A `[/quote]` only closes a quote that a plain `[quote]` opened, so `[quote=author]text[/quote]` still passes through verbatim. Multi-line `[noparse]` blocks are not protected, only spans that open and close on one line
 - `notes.txt` uses only block-form quotes and markdown-only content inside `[noparse]`, so the golden `notes.md` holds no disputed behavior
 - Convergence is the guarantee, not identity: `guide.md` and `rt2.md` differ (the clamped `####` heading comes back as `###`, Setext headings come back as `#`, `>>` becomes `> >`, and `|---|` becomes `| --- |`), and that is intended. Compare Steam to Steam, never the Markdown legs
+- This direction emits `*italic*` (not `_italic_`), compact pipe tables (`| a | b |`, no column padding), no blank line after a heading unless the Steam source has one, and no bare `>` line between a quote's text and a nested quote. Round-trip legs differ from `guide.md` in these ways too; `notes.md` locks them in
 - `--to-markdown` is a flag, not a subcommand; it goes before or after the input path
