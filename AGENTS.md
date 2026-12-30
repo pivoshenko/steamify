@@ -48,7 +48,8 @@ each other. When editing one, check whether the other needs the symmetric change
   inline conversion must be inserted **between** the extract and render steps or code spans stop
   being protected. `[noparse]...[/noparse]` spans get the same treatment one layer further out
   (`_protect_noparse_spans` before the code-span extract, `_restore_noparse_spans` after the render), so
-  their content is never converted in either direction
+  their content is never converted in either direction. In `steam.py` the link, image and autolink
+  converters also swap each URL for `@@URL{n}@@`, so emphasis rules never rewrite a destination
 - **`list_stack` diverges between the modules** - it is a `list[tuple[str, int]]` in both, but the
   second element is the source indent width in spaces in `steam.py`, used to decide
   open/close/dedent, and the running item counter in `markdown.py`, used to number `[olist]` entries

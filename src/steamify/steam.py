@@ -592,17 +592,19 @@ def _convert_inline_bold(text: str) -> str:
 def _convert_inline_elements(text: str, references: dict[str, str] | None = None) -> str:
     text, noparse_spans = _protect_noparse_spans(text)
     text, code_spans = _convert_inline_code_spans(text)
-    text = _convert_inline_linked_images(text)
-    text = _convert_inline_reference_images(text, references)
-    text = _convert_inline_images(text)
-    text = _convert_inline_links(text)
-    text = _convert_inline_reference_links(text, references)
-    text = _convert_inline_autolinks(text)
+    urls: list[str] = []
+    text = _convert_inline_linked_images(text, urls)
+    text = _convert_inline_reference_images(text, references, urls)
+    text = _convert_inline_images(text, urls)
+    text = _convert_inline_links(text, urls)
+    text = _convert_inline_reference_links(text, references, urls)
+    text = _convert_inline_autolinks(text, urls)
     text = _convert_inline_bold(text)
     text = _convert_inline_italic(text)
     text = _convert_inline_strikethrough(text)
     text = _convert_inline_underline(text)
     text = _convert_inline_spoiler(text)
+    text = _restore_urls(text, urls)
     text = _render_inline_code_spans(text, code_spans)
     text = _restore_noparse_spans(text, noparse_spans)
     return text.strip()
@@ -622,6 +624,22 @@ def _protect_noparse_spans(text: str) -> tuple[str, list[str]]:
 def _restore_noparse_spans(text: str, noparse_spans: list[str]) -> str:
     """Put each protected `[noparse]` span back verbatim."""
     return re.sub(r"@@NOPARSE(\d+)@@", lambda match: noparse_spans[int(match.group(1))], text)
+
+
+def _protect_url(url: str, urls: list[str] | None) -> str:
+    """Swap a URL for @@URL{index}@@; return it unchanged when there is nowhere to keep it."""
+    if urls is None:
+        return url
+    urls.append(url)
+    return f"@@URL{len(urls) - 1}@@"
+
+
+def _restore_urls(text: str, urls: list[str]) -> str:
+    """Put each protected URL back verbatim."""
+    # Newest first: a later URL can hold an earlier sentinel
+    for index in reversed(range(len(urls))):
+        text = text.replace(f"@@URL{index}@@", urls[index])
+    return text
 
 
 def _convert_inline_code_spans(text: str) -> tuple[str, list[str]]:
@@ -680,18 +698,20 @@ def _normalize_code_span_content(content: str) -> str:
     return content.replace("\n", " ")
 
 
-def _convert_inline_linked_images(text: str) -> str:
+def _convert_inline_linked_images(text: str, urls: list[str] | None = None) -> str:
     """Convert linked images: [![alt](image)](link) -> [url=link][img]image[/img][/url]."""
 
     def image_repl(match: re.Match) -> str:
-        image_url = match.group(2) or match.group(3)
-        link_url = match.group(4) or match.group(5)
+        image_url = _protect_url(match.group(2) or match.group(3), urls)
+        link_url = _protect_url(match.group(4) or match.group(5), urls)
         return f"[url={link_url}][img]{image_url}[/img][/url]"
 
     return _PATTERN_LINKED_IMAGE.sub(image_repl, text)
 
 
-def _convert_inline_reference_images(text: str, references: dict[str, str] | None) -> str:
+def _convert_inline_reference_images(
+    text: str, references: dict[str, str] | None, urls: list[str] | None = None
+) -> str:
     """Convert reference images: ![alt][id] -> [img]URL[/img]."""
     if not references:
         return text
@@ -701,31 +721,33 @@ def _convert_inline_reference_images(text: str, references: dict[str, str] | Non
         url = references.get(_normalize_reference_label(label))
         if url is None:
             return match.group(0)
-        return f"[img]{url}[/img]"
+        return f"[img]{_protect_url(url, urls)}[/img]"
 
     return _PATTERN_REFERENCE_IMAGE.sub(image_repl, text)
 
 
-def _convert_inline_images(text: str) -> str:
+def _convert_inline_images(text: str, urls: list[str] | None = None) -> str:
     """Convert inline images: ![alt](URL) -> [img]URL[/img]."""
 
     def image_repl(match: re.Match) -> str:
-        url = match.group(2) or match.group(3)
+        url = _protect_url(match.group(2) or match.group(3), urls)
         return f"[img]{url}[/img]"
 
     return _PATTERN_IMAGE.sub(image_repl, text)
 
 
-def _convert_inline_autolinks(text: str) -> str:
+def _convert_inline_autolinks(text: str, urls: list[str] | None = None) -> str:
     """Convert autolinks: <https://example.com> -> [url=https://example.com]...[/url]."""
 
     def autolink_repl(match: re.Match) -> str:
         value = match.group(1)
         if value.lower().startswith("mailto:"):
-            return f"[url={value}]{value[7:]}[/url]"
-        if "@" in value and "://" not in value:
-            return f"[url=mailto:{value}]{value}[/url]"
-        return f"[url={value}]{value}[/url]"
+            url, label = value, value[7:]
+        elif "@" in value and "://" not in value:
+            url, label = f"mailto:{value}", value
+        else:
+            url, label = value, value
+        return f"[url={_protect_url(url, urls)}]{_protect_url(label, urls)}[/url]"
 
     return _PATTERN_AUTOLINK.sub(autolink_repl, text)
 
@@ -736,18 +758,20 @@ def _convert_inline_italic(text: str) -> str:
     return _PATTERN_ITALIC_UNDER.sub(r"[i]\1[/i]", text)
 
 
-def _convert_inline_links(text: str) -> str:
+def _convert_inline_links(text: str, urls: list[str] | None = None) -> str:
     """Convert inline links: [text](URL) -> [url=URL]text[/url]."""
 
     def link_repl(match: re.Match) -> str:
         link_text = match.group(1)
-        url = match.group(2) or match.group(3)
+        url = _protect_url(match.group(2) or match.group(3), urls)
         return f"[url={url}]{link_text}[/url]"
 
     return _PATTERN_LINK.sub(link_repl, text)
 
 
-def _convert_inline_reference_links(text: str, references: dict[str, str] | None) -> str:
+def _convert_inline_reference_links(
+    text: str, references: dict[str, str] | None, urls: list[str] | None = None
+) -> str:
     """Convert reference links: [text][id] -> [url=URL]text[/url]."""
     if not references:
         return text
@@ -757,7 +781,7 @@ def _convert_inline_reference_links(text: str, references: dict[str, str] | None
         url = references.get(_normalize_reference_label(label))
         if url is None:
             return match.group(0)
-        return f"[url={url}]{match.group(1)}[/url]"
+        return f"[url={_protect_url(url, urls)}]{match.group(1)}[/url]"
 
     return _PATTERN_REFERENCE_LINK.sub(link_repl, text)
 

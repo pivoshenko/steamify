@@ -585,6 +585,21 @@ def test_process_line(line: str, expected_pattern: str | None) -> None:
         ("- **bold** and *italic*", "[list]\n[*] [b]bold[/b] and [i]italic[/i]\n[/list]"),
         ("# **Bold** Heading", "[h1][b]Bold[/b] Heading[/h1]"),
         ("[**bold link**](url)", "[url=url][b]bold link[/b][/url]"),
+        (
+            "[source](https://example.com/pkg/__init__.py)",
+            "[url=https://example.com/pkg/__init__.py]source[/url]",
+        ),
+        (
+            "[source][ref]\n\n[ref]: https://example.com/pkg/__init__.py",
+            "[url=https://example.com/pkg/__init__.py]source[/url]\n",
+        ),
+        (
+            "<https://example.com/pkg/__init__.py>",
+            "[url=https://example.com/pkg/__init__.py]https://example.com/pkg/__init__.py[/url]",
+        ),
+        ("![a](a__b__.png)", "[img]a__b__.png[/img]"),
+        ("![a][r]\n\n[r]: a_b_.png", "[img]a_b_.png[/img]\n"),
+        ("[![a](*i*.png)](~~u~~||v||)", "[url=~~u~~||v||][img]*i*.png[/img][/url]"),
     ],
 )
 def test_complex_scenarios(markdown: str, expected: str) -> None:
