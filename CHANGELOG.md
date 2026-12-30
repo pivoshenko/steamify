@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.5] - 2026-12-30
+
+### Bug fixes
+
+- [steam] Keep link and image urls literal
+
+### Build
+
+- Update dependencies
+- Fail install when uv.lock is stale
+- Sync uv.lock with the released version
+
+### CI/CD
+
+- Bump betterleaks to 2.0.3 and zizmor to 1.34.0
+- [release] Commit uv.lock with the version bump
+
+### Miscellaneous
+
+- [verify-steamify] Refresh expected fixtures and gotchas
+- [assets] Drop unused logo
+
 ## [2.2.4] - 2026-12-13
 
 ### Build
@@ -35,6 +57,10 @@ All notable changes to this project will be documented in this file.
 - [verify] Format the fixtures with prettier
 - Format markdown with prettier
 - [changelog] Put scopes in square brackets
+
+### Release
+
+- V2.2.4
 
 ## [2.2.3] - 2026-12-08
 
